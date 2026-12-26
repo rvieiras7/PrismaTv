@@ -1,5 +1,7 @@
 name: Gerar APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,12 +14,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
-      - name: Extrair e compilar
+      - name: Compilar
         run: |
           unzip -o -q '*.zip'
           cd "$(dirname "$(find . -name settings.gradle | head -n 1)")"
           gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: PrismaTV-apk
-          path: '**/app-debug.apk'
+      - name: Publicar APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ github.run_number }}" "$(find . -name app-debug.apk | head -n 1)" --title "Prisma TV v${{ github.run_number }}" --notes "APK de teste"
